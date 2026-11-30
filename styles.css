@@ -101,3 +101,55 @@ footer { border-top:1px solid var(--line); padding:16px 0 25px; display:flex; ju
   .hour-details { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .plot { height:200px; }
 }
+
+/* Yahoo!天気アプリ風レイアウト（天気の表示のみ） */
+.section-head { background:var(--blue-soft); padding:9px 13px; border-radius:11px; }
+.t-high { color:#d63626; font-weight:800; }
+.t-low { color:#2470e0; font-weight:800; }
+.wd-sat { color:#2470e0; }
+.wd-sun { color:#d63626; }
+.grade { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#8a94a6; color:#fff; font-weight:800; font-size:.85rem; flex:none; }
+.confidence-key span { display:inline-flex; align-items:center; gap:5px; }
+.tt-panel { padding:0; overflow:hidden; }
+.tt-grid { display:grid; grid-template-columns:1fr 1fr; }
+.tt-card { display:flex; flex-direction:column; align-items:center; gap:5px; background:none; border:0; color:var(--ink); padding:18px 10px 15px; text-align:center; min-width:0; }
+.tt-card + .tt-card { border-left:1px solid var(--line); }
+.tt-card[aria-pressed="true"] { background:var(--blue-soft); }
+.tt-date { font-weight:800; font-size:1.02rem; }
+.tt-symbol { font-size:3.6rem; line-height:1.05; color:var(--blue); }
+.tt-symbol.sun, .strip-symbol.sun { color:#b3770d; }
+:root[data-theme="dark"] .tt-symbol.sun, :root[data-theme="dark"] .strip-symbol.sun { color:#ffcb68; }
+.tt-name { font-size:1.45rem; font-weight:800; line-height:1.2; }
+.tt-pop { font-size:1.05rem; font-weight:650; }
+.drop { font-size:.92rem; margin-right:3px; }
+.tt-temps { display:flex; gap:16px; font-size:1.55rem; line-height:1.15; }
+.tt-grade { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:.8rem; }
+.strip-wrap { overflow-x:auto; border-top:1px solid var(--line); }
+table.strip { width:auto; min-width:100%; border-collapse:collapse; white-space:nowrap; font-size:.92rem; }
+.strip th[scope="row"] { position:sticky; left:0; z-index:1; background:var(--panel); color:var(--muted); font-weight:600; font-size:.8rem; padding:8px 10px; text-align:left; }
+.strip td { text-align:center; padding:7px 4px; min-width:52px; border-bottom:1px solid var(--line); }
+.strip tr:last-child td, .strip tr:last-child th { border-bottom:0; }
+.strip-cell { cursor:pointer; }
+.strip-cell.selected { background:var(--blue-soft); }
+.strip td.now { box-shadow:inset 0 -3px 0 var(--blue); color:var(--blue); font-weight:800; }
+.strip-symbol { font-size:1.35rem; line-height:1.1; color:var(--blue); }
+.strip-sep { background:var(--page); color:var(--muted); font-weight:700; min-width:36px; vertical-align:middle; }
+.strip-sep span { writing-mode:vertical-rl; text-orientation:upright; letter-spacing:.2em; }
+.strip-note { color:var(--muted); font-size:.82rem; margin:0; padding:9px 14px 12px; }
+.week-list { display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:15px; box-shadow:var(--shadow); overflow:hidden; padding:0; gap:0; }
+.week-row { display:grid; grid-template-columns:72px 1fr 58px 58px 64px 30px; align-items:center; gap:6px; width:100%; background:none; border:0; border-bottom:1px solid var(--line); padding:11px 14px; color:var(--ink); text-align:left; font-size:1rem; }
+.week-row:last-child { border-bottom:0; }
+.week-row[aria-pressed="true"] { background:var(--blue-soft); }
+.week-date { font-weight:700; white-space:nowrap; }
+.week-weather { display:flex; align-items:center; gap:9px; min-width:0; }
+.week-weather .weather { font-size:1.55rem; }
+.week-name { color:var(--muted); font-size:.88rem; }
+.week-pop { text-align:right; font-weight:650; }
+@media (max-width:720px) {
+  .week-list { display:flex; overflow:visible; }
+  .tt-symbol { font-size:2.7rem; }
+  .tt-name { font-size:1.18rem; }
+  .tt-temps { font-size:1.28rem; gap:11px; }
+  .week-row { grid-template-columns:58px 1fr 48px 48px 54px 28px; padding:10px; font-size:.93rem; }
+  .week-name { display:none; }
+}

@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import { fields, labels, read, units, weather, write } from './data.js';
+import { dayKey, fields, labels, read, units, weather, write } from './data.js';
 import { buildForecast } from './merge.js';
 import { fetchForecast } from './sources/index.js';
 import { currentPlace, searchPlaces } from './places.js';
@@ -31,17 +31,68 @@ const timeLabel = time => new Intl.DateTimeFormat('ja-JP', {
 const dateString = date => date.slice(5).replace(/^0/, '').replace('-0', '/').replace('-', '/');
 const swatch = color => '<span class="swatch"' + (color ? ' style="--swatch:' + color + '"' : '') + '></span>';
 
+const grade = level => ['A', 'B', 'C'][level] ?? '—';
+const gradeBadge = level => '<span class="grade" aria-label="信頼度' + grade(level) + '">' + grade(level) + '</span>';
+const weekdayOf = date => new Intl.DateTimeFormat('ja-JP', { weekday: 'short', timeZone: 'UTC' })
+  .format(new Date(date + 'T00:00:00Z'));
+const weekdayClass = date => {
+  const day = new Date(date + 'T00:00:00Z').getUTCDay();
+  return day === 0 ? ' wd-sun' : day === 6 ? ' wd-sat' : '';
+};
+const tempText = number => Number.isFinite(number) ? Math.round(number) + '℃' : '—';
+
+function renderTodayTomorrow() {
+  $('today-tomorrow').innerHTML = view.days.slice(0, 2).map((day, index) => {
+    const [symbol, description] = weather[day.weatherCode] ?? ['—', 'データなし'];
+    return '<button class="tt-card" data-day="' + index + '" aria-pressed="' + (state.compare === 'day' && state.day === index) +
+      '"><span class="tt-date">' + (index === 0 ? '今日 ' : '明日 ') + dateString(day.date) +
+      '<span class="wd' + weekdayClass(day.date) + '">(' + weekdayOf(day.date) + ')</span></span>' +
+      '<span class="tt-symbol ' + (day.weatherCode === 0 ? 'sun' : '') + '" aria-hidden="true">' + symbol + '</span>' +
+      '<span class="tt-name">' + description + '</span>' +
+      '<span class="tt-pop"><span class="drop" aria-hidden="true">💧</span>' + value(day.precipProb, 'precipProb') + '</span>' +
+      '<span class="tt-temps"><span class="t-high">' + tempText(day.temp) + '</span><span class="t-low">' + tempText(day.low) + '</span></span>' +
+      '<span class="tt-grade">信頼度 ' + gradeBadge(day.severity) + '</span></button>';
+  }).join('');
+}
+
+function renderHourlyStrip() {
+  const hourNumber = time => new Intl.DateTimeFormat('ja-JP', {
+    timeZone: state.place.zone, hour: 'numeric', hourCycle: 'h23',
+  }).format(time);
+  const cols = [];
+  view.hours.forEach((hour, index) => {
+    if (index > 0 && timeLabel(hour.time) === '00:00') {
+      const key = dayKey(hour.time, state.place.zone);
+      cols.push({ sep: key === view.days[1]?.date ? '明日' : dateString(key) });
+    }
+    cols.push({ hour, index });
+  });
+  const cls = index => 'strip-cell' + (index === state.hour ? ' selected' : '') + (index === 0 ? ' now' : '');
+  const makeRow = (label, render, first = false) => '<tr><th scope="row">' + label + '</th>' + cols.map(col => {
+    if (col.sep) return first ? '<td class="strip-sep" rowspan="4"><span>' + col.sep + '</span></td>' : '';
+    return render(col.hour, col.index);
+  }).join('') + '</tr>';
+  $('hourly-strip').innerHTML =
+    makeRow('時刻', (hour, index) => '<td class="' + cls(index) + '" data-hour="' + index + '">' + hourNumber(hour.time) + '</td>', true) +
+    makeRow('天気', (hour, index) => {
+      const [symbol, description] = weather[hour.weatherCode] ?? ['—', 'データなし'];
+      return '<td class="' + cls(index) + '" data-hour="' + index + '"><span class="strip-symbol ' +
+        (hour.weatherCode === 0 ? 'sun' : '') + '" role="img" aria-label="' + description + '">' + symbol + '</span></td>';
+    }) +
+    makeRow('気温', (hour, index) => '<td class="' + cls(index) + '" data-hour="' + index + '">' + tempText(hour.temp) + '</td>') +
+    makeRow('降水', (hour, index) => '<td class="' + cls(index) + '" data-hour="' + index + '">' + value(hour.precipProb, 'precipProb') + '</td>');
+}
+
 function renderDays() {
   $('days').innerHTML = view.days.map((day, index) => {
+    if (index < 2) return '';
     const [symbol, description] = weather[day.weatherCode] ?? ['—', 'データなし'];
-    const weekday = new Intl.DateTimeFormat('ja-JP', { weekday: 'short', timeZone: 'UTC' })
-      .format(new Date(day.date + 'T00:00:00Z'));
-    return '<button class="day" data-day="' + index + '" aria-pressed="' + (state.compare === 'day' && state.day === index) +
-      '"><span class="day-date">' + (index === 0 ? '今日 ' : weekday + ' ') + dateString(day.date) +
-      '</span><span class="weather ' + (day.weatherCode === 0 ? 'sun' : '') + '" role="img" aria-label="' + description +
-      '" title="' + description + '">' + symbol + '</span><span class="day-temp">' + value(day.temp, 'temp') +
-      ' <small>/ ' + value(day.low, 'temp') + '</small></span><span class="pop">降水 ' + value(day.precipProb, 'precipProb') +
-      '</span>' + badge(day.severity) + '</button>';
+    return '<button class="week-row" data-day="' + index + '" aria-pressed="' + (state.compare === 'day' && state.day === index) +
+      '"><span class="week-date">' + Number(day.date.slice(8)) + '<span class="wd' + weekdayClass(day.date) + '">(' + weekdayOf(day.date) + ')</span></span>' +
+      '<span class="week-weather"><span class="weather ' + (day.weatherCode === 0 ? 'sun' : '') + '" role="img" aria-label="' + description +
+      '" title="' + description + '">' + symbol + '</span><span class="week-name">' + description + '</span></span>' +
+      '<span class="t-high">' + tempText(day.temp) + '</span><span class="t-low">' + tempText(day.low) + '</span>' +
+      '<span class="week-pop">' + value(day.precipProb, 'precipProb') + '</span>' + gradeBadge(day.severity) + '</button>';
   }).join('');
 }
 
@@ -98,7 +149,9 @@ function renderForecast() {
     view.hours.some(hour => hour.rows.some(row => row.source === source.id && Number.isFinite(row[state.metric]))))
     .map(source => '<span>' + swatch(source.color) + source.name + '</span>').join('') +
     (view.hours.some(hour => hour.split) ? '<span>' + swatch('var(--bad)') + '割れ</span>' : '');
+  renderTodayTomorrow();
   renderDays();
+  renderHourlyStrip();
   renderHour();
   renderComparison();
 }
@@ -272,8 +325,9 @@ function selectHour(index) {
   state.hour = index;
   state.compare = 'hour';
   renderHour();
+  renderHourlyStrip();
   renderComparison();
-  for (const button of $('days').children) button.setAttribute('aria-pressed', false);
+  for (const button of [...$('days').children, ...$('today-tomorrow').children]) button.setAttribute('aria-pressed', false);
 }
 $('hour').oninput = event => selectHour(+event.target.value);
 $('chart').onclick = event => selectHour(hourAt($('chart'), event.offsetX));
@@ -283,9 +337,19 @@ $('days').onclick = event => {
   state.day = +button.dataset.day;
   setComparison('day');
 };
+$('today-tomorrow').onclick = event => {
+  const button = event.target.closest('[data-day]');
+  if (!button) return;
+  state.day = +button.dataset.day;
+  setComparison('day');
+};
+$('hourly-strip').onclick = event => {
+  const cell = event.target.closest('[data-hour]');
+  if (cell) selectHour(+cell.dataset.hour);
+};
 function setComparison(mode) {
   state.compare = mode;
-  for (const button of $('days').children) button.setAttribute('aria-pressed', mode === 'day' && +button.dataset.day === state.day);
+  for (const button of [...$('days').children, ...$('today-tomorrow').children]) button.setAttribute('aria-pressed', mode === 'day' && +button.dataset.day === state.day);
   renderComparison();
 }
 $('compare-hour').onclick = () => setComparison('hour');
