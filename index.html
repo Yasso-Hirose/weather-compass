@@ -13,7 +13,7 @@
   <header class="top">
     <div class="wrap bar">
       <a class="brand" href="./"><span class="mark" aria-hidden="true">◈</span> 天気コンパス</a>
-      <nav aria-label="ページ内メニュー"><a href="#weekly">週間予報</a><a href="#hourly">時間別</a><a href="#accuracy">精度検証</a></nav>
+      <nav aria-label="ページ内メニュー"><a href="#today">今日明日</a><a href="#weekly">週間予報</a><a href="#hourly">時間別</a><a href="#accuracy">精度検証</a></nav>
       <button id="theme" class="icon-button" aria-label="配色を切り替え" title="配色を切り替え">◐</button>
     </div>
   </header>
@@ -35,12 +35,21 @@
       <div class="status-actions"><button id="retry" class="plain">再取得</button><button id="mode" class="plain">モックで試す</button></div>
     </div>
     <div id="source-errors" hidden></div>
+    <section id="today" aria-labelledby="today-title">
+      <div class="section-head"><div><h2 id="today-title">今日明日の天気</h2><p>統合予報 · 天気と降水確率</p></div></div>
+      <div class="panel tt-panel">
+        <div id="today-tomorrow" class="tt-grid"></div>
+        <div class="strip-wrap"><table id="hourly-strip" class="strip" aria-label="1時間ごとの天気・気温・降水確率"></table></div>
+        <p class="strip-note">1時間ごとの統合予報です。時刻を選ぶと、下の詳細グラフとソース別比較が切り替わります。</p>
+      </div>
+    </section>
     <section id="weekly" aria-labelledby="weekly-title">
-      <div class="section-head"><div><h2 id="weekly-title">週間予報</h2><p>今日から7日間</p></div><div class="confidence-key"><span class="high">高</span><span class="mid">中</span><span class="low">要注意</span></div></div>
-      <div id="days" class="days"></div>
+      <div class="section-head"><div><h2 id="weekly-title">週間予報</h2><p>明後日から5日間</p></div><div class="confidence-key"><span><span class="grade">A</span> 一致・高</span><span><span class="grade">B</span> 中</span><span><span class="grade">C</span> 要注意</span></div></div>
+      <div id="days" class="days week-list"></div>
+      <p class="footnote">信頼度はソース間の一致度の目安です（A：高 / B：中 / C：要注意）。</p>
     </section>
     <section id="hourly" aria-labelledby="hourly-title">
-      <div class="section-head"><div><h2 id="hourly-title">時間別予報</h2><p>これから48時間 · 統合値と各ソース</p></div></div>
+      <div class="section-head"><div><h2 id="hourly-title">時間別予報の詳細</h2><p>これから48時間 · グラフで統合値と各ソースを確認</p></div></div>
       <div class="panel chart-panel">
         <div id="metrics" class="tabs" aria-label="グラフの指標"></div>
         <div class="plot"><canvas id="chart" aria-label="時間別の統合予報と各ソースの折れ線グラフ" role="img"></canvas></div>
