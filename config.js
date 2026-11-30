@@ -25,6 +25,7 @@ export const config = {
     { id: 'jma-model', name: 'JMA モデル', type: 'openMeteo', model: 'jma_seamless', baseUrl: 'https://api.open-meteo.com/v1/forecast', weight: 1, color: '#bb5c2e' },
     { id: 'met', name: 'MET Norway', type: 'met', baseUrl: 'https://api.met.no/weatherapi/locationforecast/2.0/complete', weight: 1, color: '#a65770' },
     { id: 'jma', name: '気象庁', type: 'jma', baseUrl: 'https://www.jma.go.jp/bosai/forecast/data/forecast/{office}.json', weight: 1, color: '#8c770e' },
+    { id: 'ukmo', name: 'UKMO', type: 'openMeteo', model: 'ukmo_seamless', baseUrl: 'https://api.open-meteo.com/v1/forecast', weight: 1, color: '#6d4c41' },
   ],
   // [中と判定する最大差, 大と判定する最大差]。標準偏差の境界は各値の半分。
   spread: { temp: [2, 5], precipProb: [20, 45], precipMm: [0.5, 2], windSpeed: [8, 18], weatherCode: [1, 2] },
