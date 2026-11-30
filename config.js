@@ -4,7 +4,7 @@ export const config = {
   simulateFailures: [],
   cacheMinutes: 20,
   timeoutMs: 8000,
-  defaultPlace: 'tokyo',
+  defaultPlace: 'nagoya',
   rainThresholdMm: 0.1,
   minimumSamples: 24,
   searchUrl: 'https://geocoding-api.open-meteo.com/v1/search',
