@@ -236,14 +236,58 @@ async function refreshVerification(seed = false) {
   }
 }
 
+const recentKey = 'recentPlaces';
+const recentPlaces = () => read(recentKey, [])
+  .filter(p => p && p.name && Number.isFinite(p.lat) && Number.isFinite(p.lon));
+function rememberPlace(place) {
+  if (!place || place.id === 'current') return;
+  const entry = {
+    id: place.id, name: place.name, region: place.region, lat: place.lat, lon: place.lon,
+    zone: place.zone, country: place.country, office: place.office, area: place.area,
+    station: place.station, weekly: place.weekly, aliases: place.aliases,
+  };
+  const rest = recentPlaces().filter(p => p.id !== place.id &&
+    !(p.name === place.name && p.lat === place.lat && p.lon === place.lon));
+  write(recentKey, [entry, ...rest].slice(0, 8));
+}
+function showHistory() {
+  const list = recentPlaces();
+  if (!list.length) return;
+  const container = $('search-results');
+  container.replaceChildren();
+  const head = document.createElement('p');
+  head.className = 'history-head';
+  const label = document.createElement('span');
+  label.textContent = '最近検索した場所';
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'history-clear';
+  clear.textContent = '履歴を消す';
+  clear.onclick = () => { write(recentKey, []); container.hidden = true; };
+  head.append(label, clear);
+  container.append(head);
+  for (const place of list) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '🕘 ' + place.name + (place.region ? ' · ' + place.region : '');
+    button.onclick = () => { $('query').value = ''; selectPlace(place); };
+    container.append(button);
+  }
+  container.hidden = false;
+}
+
 function selectPlace(place) {
   state.searchRun++;
   $('search-results').hidden = true;
+  rememberPlace(place);
   state.place = place;
   state.day = state.hour = 0;
   refresh();
 }
 
+$('query').addEventListener('focus', () => {
+  if (!$('query').value.trim()) showHistory();
+});
 $('search').addEventListener('submit', async event => {
   event.preventDefault();
   const query = $('query').value.trim();
