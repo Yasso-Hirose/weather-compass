@@ -43,6 +43,8 @@ form button,.primary { background:#254fce; border:0; border-radius:8px; padding:
 .search-results p { margin:4px 8px; color:var(--muted); font-size:.875rem; }
 .search-results button { display:block; width:100%; text-align:left; background:none; padding:9px; border:0; color:var(--ink); border-radius:7px; }
 .search-results button:hover { background:var(--blue-soft); }
+.search-results .history-head { display:flex; align-items:center; justify-content:space-between; }
+.search-results .history-clear { width:auto; padding:4px 8px; font-size:.8rem; color:var(--muted); }
 .statusbar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; border:1px solid var(--line); padding:9px 13px; border-radius:11px; background:var(--panel); font-size:.85rem; }
 .status-actions,.verification-actions { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
 .plain { background:none; border:0; color:var(--blue); padding:4px 6px; font-size:.85rem; font-weight:700; }
